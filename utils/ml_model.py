@@ -8,32 +8,32 @@ from utils.feature_extraction import FeatureExtractor
 # Dynamic storage context locating the AI tracking model configurations natively
 MODEL_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "models", "rf_model.pkl")
 
-def generate_synthetic_data(num_samples=2000):
+def generate_synthetic_data(num_samples=5000):
     X = []
     y = []
     
-    # Normal Behavior Data Generation (y = 0)
+    # Secure Normal Behaviors (y = 0)
     for _ in range(num_samples // 2):
-        typing_cps = random.uniform(1.0, 5.0)
-        idle_time = random.uniform(0.0, 300.0)
-        tab_switches = random.randint(0, 1)
-        paste_count = random.randint(0, 2)
-        copy_count = random.randint(0, 5)
-        paste_size = random.randint(0, 50)
-        paste_to_exec = random.uniform(10.0, 120.0)
+        typing_cps = random.uniform(1.5, 6.0)
+        idle_time = random.uniform(0.0, 600.0)  # Thinking is normal
+        tab_switches = random.randint(0, 3)     # A few accidental tab switches are perfectly expected
+        paste_count = random.randint(0, 3)      # Minor internal copy-pastes
+        copy_count = random.randint(0, 10)      
+        paste_size = random.randint(0, 150)     # Small snippets are structurally fine
+        paste_to_exec = random.uniform(15.0, 300.0) # They read and integrate the code BEFORE executing
         
         X.append([typing_cps, idle_time, tab_switches, paste_count, copy_count, paste_size, paste_to_exec])
         y.append(0)
         
-    # Suspicious Anomaly Data Generation (y = 1)
+    # Explicit Suspicious Behaviors (y = 1)
     for _ in range(num_samples // 2):
-        typing_cps = random.uniform(0.0, 2.0)
-        idle_time = random.uniform(0.0, 100.0)
-        tab_switches = random.randint(2, 10)
-        paste_count = random.randint(1, 10)
+        typing_cps = random.uniform(0.0, 1.0)   # Barely typing natively
+        idle_time = random.uniform(0.0, 50.0)
+        tab_switches = random.randint(5, 15)    # Constantly flipping between Chrome/GPT and the Editor
+        paste_count = random.randint(3, 10)
         copy_count = random.randint(0, 2)
-        paste_size = random.randint(100, 5000)
-        paste_to_exec = random.uniform(0.1, 5.0)
+        paste_size = random.randint(400, 8000)  # Dropping massive structural blocks
+        paste_to_exec = random.uniform(0.1, 3.0) # Pasting AND IMMEDIATELY executing it
         
         X.append([typing_cps, idle_time, tab_switches, paste_count, copy_count, paste_size, paste_to_exec])
         y.append(1)
@@ -42,7 +42,7 @@ def generate_synthetic_data(num_samples=2000):
 
 def train_and_save_model():
     os.makedirs(os.path.dirname(MODEL_PATH), exist_ok=True)
-    X, y = generate_synthetic_data(2000)
+    X, y = generate_synthetic_data(5000)
     
     # Utilizing Random Forest Classification allowing non-linear predictive boundaries implicitly mapped
     model = RandomForestClassifier(n_estimators=50, random_state=42)

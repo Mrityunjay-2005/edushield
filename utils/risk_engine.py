@@ -16,6 +16,9 @@ def calculate_risk(logs):
     app_focused = True
     last_copied_inside = False # Assume external clipboard context mapping until confirmed safely natively
     
+    total_time_outside = 0.0
+    max_time_outside = 0.0
+    
     for e in logs:
         etype = e.get("event_type")
         details = e.get("details", {})
@@ -25,6 +28,10 @@ def calculate_risk(logs):
             tab_switches += 1
         elif etype == "returned_to_exam_app":
             app_focused = True
+            duration_outside = details.get("duration_outside_seconds", 0.0)
+            total_time_outside += duration_outside
+            if duration_outside > max_time_outside:
+                max_time_outside = duration_outside
             
         elif etype == "shortcut_detected":
             shortcut = details.get("shortcut")
@@ -57,15 +64,31 @@ def calculate_risk(logs):
     if large_external_paste_count > 0:
         rule_score += 40
         
-    # Tab switching bounds
-    if tab_switches >= 2:
-        rule_score += 70
+    # Exponential Tab switching heuristics (Eliminating rigid false-positives)
+    if tab_switches >= 5:
+        rule_score += 80
+    elif tab_switches >= 3:
+        rule_score += 40
+    elif tab_switches == 2:
+        rule_score += 15
     elif tab_switches == 1:
-        rule_score += 30
+        # A single tab switch is entirely normative and shouldn't heavily spike risk
+        rule_score += 0
         
-    # Tab switching implicitly coupled with external pasting yields critical severity
-    if external_paste_count > 0 and tab_switches > 0:
-        rule_score += 90
+    # Catches the "Memorization Loophole": Staying outside the app purely to read/copy on paper!
+    if max_time_outside >= 60:
+        rule_score += 85  # Over a minute explicitly reading a single external page
+    elif max_time_outside >= 30:
+        rule_score += 45  # Extended reading session
+    elif max_time_outside >= 15:
+        rule_score += 20  # Enough time to read and memorize a specific line
+        
+    # Coupling massive tabs + massive external pasting yields absolutely critical inferences
+    if external_paste_count >= 2 and tab_switches >= 3:
+        rule_score += 85
+    elif external_paste_count > 0 and tab_switches > 0:
+        # Reduced penalty for mild overlaps securely omitting false positives natively
+        rule_score += 30
         
     # Evaluation attempt anomaly tracking
     if runs == 1:
