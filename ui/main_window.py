@@ -1,4 +1,4 @@
-from PyQt5.QtWidgets import QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QPlainTextEdit, QStatusBar, QSplitter
+from PyQt5.QtWidgets import QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QPlainTextEdit, QStatusBar, QSplitter, QMessageBox
 from PyQt5.QtCore import Qt, QTimer
 from PyQt5.QtGui import QFont
 from utils.highlighter import PythonHighlighter
@@ -43,6 +43,24 @@ class MainWindow(QMainWindow):
         """)
         self.run_btn.clicked.connect(self.run_code)
         
+        self.submit_btn = QPushButton("📤 Submit Exam")
+        self.submit_btn.setCursor(Qt.PointingHandCursor)
+        self.submit_btn.setStyleSheet("""
+            QPushButton {
+                padding: 8px 16px;
+                background-color: #007acc;
+                color: white;
+                font-weight: bold;
+                font-size: 14px;
+                border: none;
+                border-radius: 4px;
+                margin-left: 10px;
+            }
+            QPushButton:hover { background-color: #0062a3; }
+            QPushButton:pressed { background-color: #004d80; }
+        """)
+        self.submit_btn.clicked.connect(self.handle_manual_submit)
+        
         self.risk_label = QLabel("Risk: Low (0)")
         self.risk_label.setStyleSheet("font-size: 16px; font-weight: bold; color: #2ea043; padding: 5px; background-color: #1e1e1e; border-radius: 4px;")
 
@@ -50,6 +68,7 @@ class MainWindow(QMainWindow):
         self.timer_label.setStyleSheet("font-size: 16px; font-weight: bold; color: #f85149; padding: 5px;")
 
         top_bar.addWidget(self.run_btn)
+        top_bar.addWidget(self.submit_btn)
         top_bar.addStretch()
         top_bar.addWidget(self.risk_label)
         top_bar.addWidget(self.timer_label)
@@ -133,13 +152,33 @@ class MainWindow(QMainWindow):
             mins, secs = divmod(self.time_left, 60)
             self.timer_label.setText(f"Time remaining: {mins:02d}:{secs:02d}")
         else:
-            self.timer.stop()
-            self.timer_label.setText("Time's up!")
-            self.status_bar.showMessage(" Time limit reached. Auto-submitting...", 5000)
-            self.editor.setReadOnly(True)
-            self.run_btn.setEnabled(False)
-            self.run_btn.setStyleSheet("background-color: #555555; color: #888888; border-radius: 4px; padding: 8px 16px;")
-            self.submit_exam()
+            self.lockdown_and_submit("Time's up!", " Time limit reached. Auto-submitting...")
+
+    def handle_manual_submit(self):
+        reply = QMessageBox.question(self, 'Confirm Submission', 
+                                   "Are you sure you want to submit your exam now? You won't be able to make further changes.",
+                                   QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+        
+        if reply == QMessageBox.Yes:
+            self.lockdown_and_submit("Submitted", " Exam submitted successfully!")
+
+    def lockdown_and_submit(self, timer_text, status_msg):
+        self.timer.stop()
+        self.timer_label.setText(timer_text)
+        self.status_bar.showMessage(status_msg, 5000)
+        
+        # Lock interactions
+        self.editor.setReadOnly(True)
+        self.run_btn.setEnabled(False)
+        self.submit_btn.setEnabled(False)
+        
+        # Darken buttons to show disabled state visually
+        disabled_style = "background-color: #555555; color: #888888; border-radius: 4px; padding: 8px 16px;"
+        self.run_btn.setStyleSheet(disabled_style)
+        self.submit_btn.setStyleSheet(disabled_style)
+        
+        # Execute the actual submission logic
+        self.submit_exam()
 
     def submit_exam(self):
         code_content = self.editor.toPlainText()
