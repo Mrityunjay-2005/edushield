@@ -55,6 +55,29 @@
             font-weight: 800;
             color: #000;
             font-size: 1.2rem;
+            margin-right: 15px;
+        }
+        
+        .delete-btn {
+            background-color: transparent;
+            color: #ef4444;
+            border: 1px solid #ef4444;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        
+        .delete-btn:hover {
+            background-color: #ef4444;
+            color: #fff;
+        }
+        
+        .student-right-panel {
+            display: flex;
+            align-items: center;
         }
         
         canvas { max-width: 100%; max-height: 400px; }
@@ -89,6 +112,29 @@
             return 'var(--red)';
         }
 
+        async function deleteStudent(event, username) {
+            // Stop the click from firing the parent li.onclick timeline loader natively
+            event.stopPropagation();
+            
+            if(confirm(`Are you absolutely sure you want to purge all secure tracking data for ${username}?`)) {
+                try {
+                    await fetch(`/admin/student/${username}`, { method: 'DELETE' });
+                    // Nullify timeline context if deleting explicitly selected boundary
+                    if (document.getElementById('chart_title').innerText.includes(username)) {
+                        document.getElementById('chart_title').innerText = "Evaluate Risk Analytics";
+                        if(chartInstance) {
+                            chartInstance.destroy();
+                            chartInstance = null;
+                        }
+                        selectedSession = null;
+                    }
+                    await fetchStudents();
+                } catch (err) {
+                    console.error("Purge disconnected natively:", err);
+                }
+            }
+        }
+
         async function fetchStudents() {
             try {
                 const res = await fetch('/admin/students');
@@ -108,8 +154,11 @@
                             <h3>${s.username}</h3>
                             <p>Activity Sequence: ${new Date(s.last_login).toLocaleTimeString()}</p>
                         </div>
-                        <div class="score-badge" style="background-color: ${color}">
-                            ${score}
+                        <div class="student-right-panel">
+                            <div class="score-badge" style="background-color: ${color}">
+                                ${score}
+                            </div>
+                            <button class="delete-btn" onclick="deleteStudent(event, '${s.username}')">Delete</button>
                         </div>
                     `;
                     

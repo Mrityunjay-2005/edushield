@@ -24,6 +24,9 @@ class FeatureExtractor:
         last_paste_time = None
         paste_to_exec_times = []
         
+        app_focused = True
+        last_copied_inside = False
+        
         for e in logs:
             event_type = e.get("event_type")
             details = e.get("details", {})
@@ -37,7 +40,13 @@ class FeatureExtractor:
             except ValueError:
                 continue
                 
-            if event_type == "key_press":
+            if event_type == "switched_away_from_exam":
+                tab_switches += 1
+                app_focused = False
+            elif event_type == "returned_to_exam_app":
+                app_focused = True
+                
+            elif event_type == "key_press":
                 speed = details.get("typing_speed_cpm", 0.0)
                 if speed > typing_speed_cpm:
                     typing_speed_cpm = speed # Tracking peak typing speeds internally
@@ -46,17 +55,18 @@ class FeatureExtractor:
                 idle_time = details.get("idle_time_seconds", 0)
                 total_idle_time += idle_time
                 
-            elif event_type == "switched_away_from_exam":
-                tab_switches += 1
-                
             elif event_type == "shortcut_detected":
                 shortcut = details.get("shortcut", "")
                 if shortcut == "Ctrl+C":
                     copy_count += 1
+                    last_copied_inside = app_focused
                 elif shortcut == "Ctrl+V":
-                    paste_count += 1
-                    total_paste_size += details.get("paste_length", 0)
-                    last_paste_time = dt
+                    if last_copied_inside and app_focused:
+                        pass # Internal context copy-pastes explicitly omit ML Cheating triggers!
+                    else:
+                        paste_count += 1
+                        total_paste_size += details.get("paste_length", 0)
+                        last_paste_time = dt
                     
             elif event_type == "code_executed":
                 if last_paste_time:

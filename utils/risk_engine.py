@@ -8,20 +8,36 @@ def calculate_risk(logs):
     rule_score = 0
     
     tab_switches = 0
-    paste_count = 0
-    large_paste_count = 0
+    external_paste_count = 0
+    internal_paste_count = 0
+    large_external_paste_count = 0
     runs = 0
+    
+    app_focused = True
+    last_copied_inside = False # Assume external clipboard context mapping until confirmed safely natively
     
     for e in logs:
         etype = e.get("event_type")
         details = e.get("details", {})
         
         if etype == "switched_away_from_exam":
+            app_focused = False
             tab_switches += 1
-        elif etype == "shortcut_detected" and details.get("shortcut") == "Ctrl+V":
-            paste_count += 1
-            if details.get("paste_length", 0) > 50:
-                large_paste_count += 1
+        elif etype == "returned_to_exam_app":
+            app_focused = True
+            
+        elif etype == "shortcut_detected":
+            shortcut = details.get("shortcut")
+            if shortcut == "Ctrl+C":
+                last_copied_inside = app_focused
+            elif shortcut == "Ctrl+V":
+                if last_copied_inside and app_focused:
+                    internal_paste_count += 1
+                else:
+                    external_paste_count += 1
+                    if details.get("paste_length", 0) > 50:
+                        large_external_paste_count += 1
+                        
         elif etype == "code_executed":
             runs += 1
 
@@ -29,12 +45,16 @@ def calculate_risk(logs):
     if len(logs) > 10:
         rule_score += 5
 
-    # Paste inside the same environment naturally evaluating
-    if paste_count > 0 and tab_switches == 0:
+    # Safe internal code-block restructures mapping slightly gracefully
+    if internal_paste_count > 0:
+        rule_score += min(internal_paste_count * 2, 10)
+
+    # Paste outside the environment naturally evaluating
+    if external_paste_count > 0 and tab_switches == 0:
         rule_score += 15
 
     # Large pastes are intrinsically hazardous
-    if large_paste_count > 0:
+    if large_external_paste_count > 0:
         rule_score += 40
         
     # Tab switching bounds
@@ -43,8 +63,8 @@ def calculate_risk(logs):
     elif tab_switches == 1:
         rule_score += 30
         
-    # Tab switching implicitly coupled with pasting yields critical severity
-    if paste_count > 0 and tab_switches > 0:
+    # Tab switching implicitly coupled with external pasting yields critical severity
+    if external_paste_count > 0 and tab_switches > 0:
         rule_score += 90
         
     # Evaluation attempt anomaly tracking

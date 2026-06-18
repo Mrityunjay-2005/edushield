@@ -154,6 +154,25 @@ def dashboard():
     """
     return render_template('index.html')
 
+@app.route('/admin/student/<username>', methods=['DELETE'])
+def delete_student(username):
+    """
+    Purges all global trace matrices tracking specific explicit student architectures dynamically.
+    """
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    
+    # Cascade deletions robustly over all tracked logical artifacts securely
+    c.execute("DELETE FROM risk_history WHERE session_id IN (SELECT session_id FROM sessions WHERE username = ?)", (username,))
+    c.execute("DELETE FROM logs WHERE session_id IN (SELECT session_id FROM sessions WHERE username = ?)", (username,))
+    c.execute("DELETE FROM sessions WHERE username = ?", (username,))
+    c.execute("DELETE FROM students WHERE username = ?", (username,))
+    
+    conn.commit()
+    conn.close()
+    
+    return jsonify({"message": f"Global bindings purged for {username} securely."})
+
 @app.route('/admin/student/<session_id>/history', methods=['GET'])
 def student_history(session_id):
     """
@@ -168,6 +187,33 @@ def student_history(session_id):
     
     history = [{"timestamp": r["timestamp"], "risk_score": r["risk_score"]} for r in rows]
     return jsonify({"history": history})
+
+@app.route('/api/submit_exam', methods=['POST'])
+def submit_exam():
+    """
+    Finalizes examination sessions archiving Python scripts identically mapping metadata!
+    """
+    data = request.json
+    if not data:
+        return jsonify({"error": "Invalid payload interception"}), 400
+        
+    student_id = data.get('student_id')
+    session_id = data.get('session_id')
+    code_content = data.get('code', '')
+    
+    if not student_id or not session_id:
+        return jsonify({"error": "Requires absolute session identities"}), 400
+        
+    submission_dir = os.path.join(os.path.dirname(__file__), 'submissions')
+    os.makedirs(submission_dir, exist_ok=True)
+    
+    filename = f"submission_{student_id}_{session_id}.py"
+    filepath = os.path.join(submission_dir, filename)
+    
+    with open(filepath, 'w', encoding='utf-8') as f:
+        f.write(code_content)
+        
+    return jsonify({"message": "Valid Code Evaluation Archive Successful", "filename": filename})
 
 if __name__ == '__main__':
     # Initializing global binding
