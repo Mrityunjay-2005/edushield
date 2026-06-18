@@ -1,0 +1,440 @@
+[
+  {
+    "event": "mouse_move",
+    "time": 1770055994294
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770055994862
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770055995225
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056010425
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056010626
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056010839
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056011053
+  },
+  {
+    "event": "key_interval",
+    "time": 1770056011834,
+    "interval": 46084
+  },
+  {
+    "event": "keydown",
+    "time": 1770056011834,
+    "key": "s"
+  },
+  {
+    "event": "key_interval",
+    "time": 1770056011970,
+    "interval": 136
+  },
+  {
+    "event": "keydown",
+    "time": 1770056011970,
+    "key": "d"
+  },
+  {
+    "event": "key_interval",
+    "time": 1770056012148,
+    "interval": 177
+  },
+  {
+    "event": "keydown",
+    "time": 1770056012148,
+    "key": "s"
+  },
+  {
+    "event": "key_interval",
+    "time": 1770056012229,
+    "interval": 82
+  },
+  {
+    "event": "keydown",
+    "time": 1770056012229,
+    "key": "d"
+  },
+  {
+    "event": "key_interval",
+    "time": 1770056012461,
+    "interval": 232
+  },
+  {
+    "event": "keydown",
+    "time": 1770056012461,
+    "key": "s"
+  },
+  {
+    "event": "key_interval",
+    "time": 1770056012640,
+    "interval": 179
+  },
+  {
+    "event": "keydown",
+    "time": 1770056012640,
+    "key": "Backspace"
+  },
+  {
+    "event": "key_interval",
+    "time": 1770056012831,
+    "interval": 191
+  },
+  {
+    "event": "keydown",
+    "time": 1770056012831,
+    "key": "Backspace"
+  },
+  {
+    "event": "key_interval",
+    "time": 1770056012981,
+    "interval": 150
+  },
+  {
+    "event": "keydown",
+    "time": 1770056012981,
+    "key": "Backspace"
+  },
+  {
+    "event": "key_interval",
+    "time": 1770056013077,
+    "interval": 96
+  },
+  {
+    "event": "keydown",
+    "time": 1770056013077,
+    "key": "Backspace"
+  },
+  {
+    "event": "key_interval",
+    "time": 1770056013200,
+    "interval": 123
+  },
+  {
+    "event": "keydown",
+    "time": 1770056013200,
+    "key": "Backspace"
+  },
+  {
+    "event": "key_interval",
+    "time": 1770056013855,
+    "interval": 655
+  },
+  {
+    "event": "keydown",
+    "time": 1770056013855,
+    "key": "h"
+  },
+  {
+    "event": "key_interval",
+    "time": 1770056013991,
+    "interval": 136
+  },
+  {
+    "event": "keydown",
+    "time": 1770056013991,
+    "key": "e"
+  },
+  {
+    "event": "key_interval",
+    "time": 1770056014224,
+    "interval": 233
+  },
+  {
+    "event": "keydown",
+    "time": 1770056014224,
+    "key": "l"
+  },
+  {
+    "event": "key_interval",
+    "time": 1770056014415,
+    "interval": 191
+  },
+  {
+    "event": "keydown",
+    "time": 1770056014415,
+    "key": "o"
+  },
+  {
+    "event": "key_interval",
+    "time": 1770056015085,
+    "interval": 670
+  },
+  {
+    "event": "keydown",
+    "time": 1770056015085,
+    "key": " "
+  },
+  {
+    "event": "key_interval",
+    "time": 1770056015426,
+    "interval": 341
+  },
+  {
+    "event": "keydown",
+    "time": 1770056015426,
+    "key": "g"
+  },
+  {
+    "event": "key_interval",
+    "time": 1770056015617,
+    "interval": 191
+  },
+  {
+    "event": "keydown",
+    "time": 1770056015617,
+    "key": "e"
+  },
+  {
+    "event": "key_interval",
+    "time": 1770056015780,
+    "interval": 163
+  },
+  {
+    "event": "keydown",
+    "time": 1770056015780,
+    "key": "l"
+  },
+  {
+    "event": "key_interval",
+    "time": 1770056015972,
+    "interval": 192
+  },
+  {
+    "event": "keydown",
+    "time": 1770056015972,
+    "key": "o"
+  },
+  {
+    "event": "key_interval",
+    "time": 1770056016751,
+    "interval": 779
+  },
+  {
+    "event": "keydown",
+    "time": 1770056016751,
+    "key": " "
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056017074
+  },
+  {
+    "event": "tab_switch",
+    "time": 1770056017652
+  },
+  {
+    "event": "tab_return",
+    "time": 1770056020242,
+    "duration": 2590
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056020441
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056021744
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056021949
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056022163
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056022546
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056022750
+  },
+  {
+    "event": "tab_switch",
+    "time": 1770056023035
+  },
+  {
+    "event": "tab_return",
+    "time": 1770056023687,
+    "duration": 652
+  },
+  {
+    "event": "tab_switch",
+    "time": 1770056024136
+  },
+  {
+    "event": "tab_return",
+    "time": 1770056025092,
+    "duration": 956
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056025369
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056025577
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056025791
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056026004
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056026217
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056026420
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056026807
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056027124
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056027339
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056027551
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056027764
+  },
+  {
+    "event": "key_interval",
+    "time": 1770056030068,
+    "interval": 13317
+  },
+  {
+    "event": "keydown",
+    "time": 1770056030068,
+    "key": "Enter"
+  },
+  {
+    "event": "key_interval",
+    "time": 1770056030272,
+    "interval": 204
+  },
+  {
+    "event": "keydown",
+    "time": 1770056030272,
+    "key": "Enter"
+  },
+  {
+    "event": "key_interval",
+    "time": 1770056030831,
+    "interval": 559
+  },
+  {
+    "event": "keydown",
+    "time": 1770056030831,
+    "key": "Control"
+  },
+  {
+    "event": "key_interval",
+    "time": 1770056031077,
+    "interval": 246
+  },
+  {
+    "event": "keydown",
+    "time": 1770056031077,
+    "key": "v"
+  },
+  {
+    "event": "paste",
+    "time": 1770056031079,
+    "length": 0
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056032060
+  },
+  {
+    "event": "tab_switch",
+    "time": 1770056032633
+  },
+  {
+    "event": "tab_return",
+    "time": 1770056036784,
+    "duration": 4151
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056037023
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056037234
+  },
+  {
+    "event": "key_interval",
+    "time": 1770056037866,
+    "interval": 6789
+  },
+  {
+    "event": "keydown",
+    "time": 1770056037866,
+    "key": "Control"
+  },
+  {
+    "event": "key_interval",
+    "time": 1770056038179,
+    "interval": 313
+  },
+  {
+    "event": "keydown",
+    "time": 1770056038179,
+    "key": "v"
+  },
+  {
+    "event": "paste",
+    "time": 1770056038180,
+    "length": 241
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056038704
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056040659
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056040862
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056041142
+  },
+  {
+    "event": "mouse_move",
+    "time": 1770056041581
+  }
+]

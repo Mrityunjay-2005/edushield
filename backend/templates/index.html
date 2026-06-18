@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduShield Secure Admin</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f111a;
+            --surface: #1a1d2d;
+            --text: #e2e8f0;
+            --green: #10b981;
+            --yellow: #f59e0b;
+            --red: #ef4444;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 2rem;
+        }
+        h1 { font-weight: 800; font-size: 2.5rem; text-align: center; margin-bottom: 2rem; color: #fff; }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .card { background: var(--surface); padding: 1.5rem; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        .card h2 { margin-top: 0; font-weight: 600; border-bottom: 1px solid #2d3748; padding-bottom: 0.5rem; }
+        
+        .student-list { list-style: none; padding: 0; margin: 0; }
+        .student-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            background: #23273b;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .student-item:hover { transform: scale(1.02); }
+        .student-info h3 { margin: 0; font-size: 1.1rem; }
+        .student-info p { margin: 0.25rem 0 0; font-size: 0.85rem; color: #a0aec0; }
+        
+        .score-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 800;
+            color: #000;
+            font-size: 1.2rem;
+        }
+        
+        canvas { max-width: 100%; max-height: 400px; }
+    </style>
+</head>
+<body>
+
+    <h1>EduShield Security Dashboard</h1>
+
+    <div class="grid">
+        <div class="card">
+            <h2>Active Targets</h2>
+            <ul class="student-list" id="student_list">
+                <!-- Data securely appended through JavaScript runtime -->
+            </ul>
+        </div>
+        
+        <div class="card">
+            <h2 id="chart_title">Evaluate Risk Analytics</h2>
+            <canvas id="riskChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        let chartInstance = null;
+        let selectedSession = null;
+
+        function getScoreColor(score) {
+            // Evaluates bounds Green (0–30), Yellow (30–70), Red (70–100) exactly as mapped natively!
+            if (score <= 30) return 'var(--green)';
+            if (score <= 70) return 'var(--yellow)';
+            return 'var(--red)';
+        }
+
+        async function fetchStudents() {
+            try {
+                const res = await fetch('/admin/students');
+                const data = await res.json();
+                const list = document.getElementById('student_list');
+                list.innerHTML = '';
+                
+                data.students.forEach(s => {
+                    const li = document.createElement('li');
+                    li.className = 'student-item';
+                    
+                    const score = s.latest_risk_score !== null ? s.latest_risk_score.toFixed(1) : 0.0;
+                    const color = getScoreColor(score);
+                    
+                    li.innerHTML = `
+                        <div class="student-info">
+                            <h3>${s.username}</h3>
+                            <p>Activity Sequence: ${new Date(s.last_login).toLocaleTimeString()}</p>
+                        </div>
+                        <div class="score-badge" style="background-color: ${color}">
+                            ${score}
+                        </div>
+                    `;
+                    
+                    li.onclick = () => {
+                        selectedSession = s.latest_session;
+                        loadTimeline(s.username, s.latest_session);
+                    };
+                    list.appendChild(li);
+                });
+
+                // Auto map timeline cleanly upon dynamic update bounds natively
+                if (selectedSession) {
+                    loadTimeline(null, selectedSession, true);
+                }
+            } catch (err) {
+                console.error("Degraded fetch execution:", err);
+            }
+        }
+
+        async function loadTimeline(username, sessionId, bg_refresh=false) {
+            if (username) document.getElementById('chart_title').innerText = `Risk Analytics: ${username}`;
+            if (!sessionId) return;
+            
+            try {
+                const res = await fetch(`/admin/student/${sessionId}/history`);
+                const data = await res.json();
+                
+                const labels = data.history.map(item => new Date(item.timestamp).toLocaleTimeString());
+                const scores = data.history.map(item => item.risk_score);
+                
+                if (chartInstance) {
+                    if (bg_refresh) {
+                        chartInstance.data.labels = labels;
+                        chartInstance.data.datasets[0].data = scores;
+                        chartInstance.update('none'); // Update without animation lag
+                        return;
+                    }
+                    chartInstance.destroy();
+                }
+                
+                const ctx = document.getElementById('riskChart').getContext('2d');
+                chartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Probability Output (%)',
+                            data: scores,
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                            borderWidth: 3,
+                            pointRadius: 4,
+                            fill: true,
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                min: 0,
+                                max: 100,
+                                grid: { color: '#2d3748' },
+                                ticks: { color: '#a0aec0' }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: { color: '#a0aec0' }
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false }
+                        }
+                    }
+                });
+            } catch (err) { }
+        }
+
+        // Engage continuous UI polling natively asynchronously every 3000ms
+        fetchStudents();
+        setInterval(fetchStudents, 3000);
+    </script>
+</body>
+</html>
